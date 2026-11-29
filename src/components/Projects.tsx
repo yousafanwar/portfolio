@@ -93,8 +93,8 @@ export default function Projects() {
           </div>
           <h1 className="projects-title">Selected Projects</h1>
           <p className="projects-lead">
-            Notification delivery for 3.5M+ users, payroll from mobile check-in, and portal filing
-            automation. Personal projects are labeled as such.
+            Notification delivery for 3.5M+ users and payroll from mobile check-in. Personal
+            projects are labeled as such.
           </p>
         </div>
       </div>
@@ -111,7 +111,6 @@ export default function Projects() {
             <span className="eyebrow-line" />
             Resume
           </div>
-          <h2 className="projects-cta-title">The short version is one page.</h2>
           <p className="projects-cta-text">
             Backend engineer in Lahore (UTC+5), overlapping US Eastern mornings and Central European
             workdays.

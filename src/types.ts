@@ -8,7 +8,7 @@ export type DetailId =
   | 'sterlinggrey'
   | 'recruitme'
   | 'socialonehub'
-  | 'aifiling'
+  // | 'aifiling'
 
 export type SkillCategory = {
   cat: string

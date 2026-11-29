@@ -52,13 +52,13 @@ const MIRA_MEDIA: ProjectMedia[] = [
   { type: 'image', src: mira09, caption: 'Notification center' },
   { type: 'image', src: mira10, caption: 'Settings — team and account' },
   { type: 'image', src: mira05, caption: 'Games hub — Unity titles' },
-  { type: 'image', src: mira02, caption: 'Home — rate, team, and daily rewards' },
-  { type: 'image', src: mira03, caption: 'Team — active and inactive members' },
-  { type: 'image', src: mira06, caption: 'Daily rewards' },
-  { type: 'image', src: mira04, caption: 'Events feed' },
+  { type: 'image', src: mira02, caption: 'Mining home — rate, team, and daily rewards' },
+  { type: 'image', src: mira03, caption: 'Mining team — active and inactive members' },
+  { type: 'image', src: mira06, caption: 'Daily spin and win' },
+  { type: 'image', src: mira04, caption: 'Tokenization events' },
   { type: 'image', src: mira08, caption: 'News and community updates' },
   { type: 'image', src: mira07, caption: 'Ecosystem' },
-  { type: 'image', src: mira01, caption: 'Rewards hub' },
+  { type: 'image', src: mira01, caption: 'Mining hub — cloud mining, RWA, and airdrops' },
 ]
 
 const NOOKTABLES_MEDIA: ProjectMedia[] = [
@@ -105,7 +105,7 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
     actions: [
       {
         label: 'Live Demo ↗',
-        href: 'https://projectmanagementfrontend.omnisoft.info',
+        href: 'https://projectmanagementbackend.omnisoft.info/swagger/index.html',
         primary: true,
       },
       {
@@ -295,7 +295,7 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
       'Personal NestJS and Prisma auth API. JWT access tokens, rotating refresh tokens, and role checks.',
     tags: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'JWT', 'RBAC'],
     actions: [
-      { label: 'Live Demo ↗', href: 'https://auth.aytraders.com/api/docs', primary: true },
+      { label: 'Live Demo ↗', href: 'https://yousaf.ddns.net/api/docs', primary: true },
       { label: 'View on GitHub', href: 'https://github.com/yousafanwar/AuthForge-API' },
     ],
     stats: [
@@ -352,10 +352,10 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
     id: 'mira',
     eyebrow: 'Omnisoft · 3.5M+ users',
     title: 'Mirex',
-    titleAccent: 'Network Backend',
+    titleAccent: 'Network',
     tagline:
-      'Consumer rewards backend for 3.5M+ users. FCM topic delivery, lazy inboxes, and reward caps enforced on the write path.',
-    tags: ['Django', 'Python', 'PostgreSQL', 'Redis', 'BullMQ', 'Firebase FCM', 'NestJS'],
+      'Production backend for a consumer crypto rewards platform with 3.5M+ users: virtual mining, a prize wheel, and on-chain lottery draws. FCM topic delivery, lazy inboxes, and reward caps on the write path.',
+    tags: ['Django', 'Python', 'PostgreSQL', 'Redis', 'Celery', 'Firebase FCM', 'NestJS'],
     badge: 'Proprietary — Omnisoft',
     actions: [
       {
@@ -367,32 +367,37 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
     stats: [
       { value: '3.5M+', label: 'Users on Platform' },
       { value: 'FCM', label: 'Topic Notifications' },
-      { value: 'Top 100', label: 'Game Leaderboards' },
+      { value: 'Idempotent', label: 'Reward Grants' },
     ],
     overviewTitle: 'What I changed',
     overview: [
-      'Mirex is a consumer rewards platform with 3.5M+ users. A broadcast used to look up every device token in PostgreSQL. It now publishes to FCM topics, after existing users were backfilled onto those topics.',
-      'Inbox rows are created when someone opens the inbox. Reward cooldowns live on the write that grants the reward, which closed a multi-device bypass, and a compounding video-ad boost was replaced with a linear rate. A NestJS service takes Unity game events, and BullMQ refreshes the top-100 leaderboard off the score-submit path.',
+      'Mirex Network is a consumer crypto rewards platform with 3.5M+ users. It includes virtual mining sessions, a prize wheel, and on-chain lottery draws. A broadcast used to look up every device token in PostgreSQL. It now publishes to FCM topics, after existing users were backfilled onto those topics. Scheduled sends are grouped by user timezone, and a Redis cursor marks how far a batch got so it can resume.',
+      'Inbox rows are created when someone opens the inbox. Reward cooldowns live on the write that grants the reward, which closed a multi-device bypass, and a compounding video-ad boost was replaced with a linear rate. Wheel coin grants do not run inside the spin request: balance jobs lock those user rows, so coins are applied on a Celery queue after the spin commits, with an idempotency key and a reconciler when a grant is missed.',
+      'A NestJS service takes Unity game events. Winners posted by that service are credited through the same grant_reward() ledger, so a retry returns the original grant.',
     ],
     featuresTitle: 'Contributions',
     features: [
       'Moved FCM from per-user token queries to topic delivery so sends no longer filter the database',
+      'Timezone-grouped FCM batches, with a Redis cursor so a run can resume',
       'Lazy notification inbox — rows are written when a user opens the inbox',
-      'Added a granular is_staff role so admins can grant limited permissions',
+      'Added is_staff plus HasPermission codes, so an admin can delegate one action without granting full admin',
       'Closed a multi-device ad-reward cooldown bypass by enforcing caps on the write path',
       'Replaced an exponential video-ad boost with a linear rate-boost',
-      'NestJS + BullMQ sync Unity game events and keep top-100 leaderboards off the game-service path',
+      'grant_reward() is the ledger for wheel spins and game winners. A unique idempotency key makes a retry return the original grant',
+      'Wheel coin grants run on a dedicated Celery queue after the spin commits, with a short Postgres lock timeout and a reconciler for spins whose coins never landed',
+      'NestJS service posts Unity game winners into grant_reward() on the Django API',
     ],
     sideTitle: 'Architecture',
     sideText: [
-      'Django API on PostgreSQL, with Redis for cache and coordination. Firebase delivers push through FCM topics. Unity games call a NestJS service; BullMQ processes those events in the background.',
+      'Django API on PostgreSQL, with Redis for cache, cursors, and locks. Celery runs balance jobs and wheel coin grants. Firebase delivers push through FCM topics. Unity games call a NestJS service that posts winners into grant_reward(). Reads outside a transaction use the replica. Locked reads and writes stay on the primary.',
     ],
     layers: [
       { name: 'Django API', detail: 'Mining · Rewards · Permissions', accent: true },
-      { name: 'Firebase FCM', detail: 'Topic push · No token fan-out' },
-      { name: 'NestJS + BullMQ', detail: 'Unity events · Top-100 boards' },
-      { name: 'PostgreSQL', detail: 'Users · Rewards · Inbox' },
-      { name: 'Redis', detail: 'Cache · Coordination' },
+      { name: 'Celery', detail: 'Balance jobs · Wheel coin grants · Reconciler' },
+      { name: 'Firebase FCM', detail: 'Topic push · Timezone batches' },
+      { name: 'NestJS', detail: 'Unity games · Winner ingestion' },
+      { name: 'PostgreSQL', detail: 'Primary writes · Read replica' },
+      { name: 'Redis', detail: 'Locks · Cursors · Cache' },
     ],
     tech: [
       { name: 'Django', role: 'Framework' },
@@ -401,7 +406,13 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
       { name: 'Redis', role: 'Cache' },
       { name: 'Firebase FCM', role: 'Push' },
       { name: 'NestJS', role: 'Game Bridge' },
-      { name: 'BullMQ', role: 'Event Processing' },
+      { name: 'Celery', role: 'Workers' },
+    ],
+    highlights: [
+      {
+        title: 'Lottery draws',
+        text: 'One open pool per draw type. A vrf_requested_at gate refuses a second Chainlink VRF request while the first is unconfirmed. iPhone tickets use Merkle proofs. The 32 Django tests in rewards/tests.py cover this path. The other apps are not in that suite, and CI does not run it.',
+      },
     ],
     gallery: true,
     media: MIRA_MEDIA,
@@ -413,7 +424,7 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
     title: 'Unity Games',
     titleAccent: 'Backend',
     tagline:
-      'NestJS service for Unity games in Mirex — BullMQ event sync, scoring, auto winners, and top-100 leaderboards.',
+      'NestJS service for Unity games — BullMQ event sync, scoring, auto winners, and top-100 leaderboards.',
     tags: ['NestJS', 'TypeScript', 'BullMQ', 'Prisma', 'PostgreSQL'],
     badge: 'Proprietary — Omnisoft',
     actions: [],
@@ -425,7 +436,7 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
     overviewTitle: 'What is this service?',
     overview: [
       'Dedicated NestJS backend for Unity games earning ADT rewards — registration, scores, events, and leaderboards.',
-      'Unity clients call REST directly. One getOrCreateUser on start; one updateUserScore on end — player, active event, and standings in the response.',
+      'Unity clients call REST directly. One getOrCreateUser on start; one updateUserScore on end — player, active event, and standings in the response. Winners are posted to the Django API and credited through grant_reward(), so a retry returns the original grant.',
     ],
     featuresTitle: 'Key Features',
     features: [
@@ -611,56 +622,56 @@ export const PROJECT_DETAILS_CONTENT: Record<DetailId, ProjectDetailContent> = {
     media: [],
   },
 
-  aifiling: {
-    id: 'aifiling',
-    eyebrow: 'Omnisoft · AI Automation',
-    title: 'AI Filing',
-    titleAccent: 'Agent',
-    tagline:
-      'Vision-LLM agent that files multi-step government portal forms — Playwright first, vision fallback when the layout shifts.',
-    tags: ['Python', 'Playwright', 'FastAPI', 'Vision-LLM', 'NestJS', 'Prisma', 'PostgreSQL'],
-    badge: 'Proprietary — Omnisoft',
-    actions: [],
-    stats: [
-      { value: 'DOM', label: 'Playwright selectors first' },
-      { value: 'Vision', label: 'Fallback when the layout shifts' },
-      { value: 'Jobs', label: 'FastAPI status polling' },
-    ],
-    overviewTitle: 'What is the filing agent?',
-    overview: [
-      'An agent walks a government web portal and submits multi-step forms. It tries DOM selectors first and falls back to a vision-capable LLM when the layout changes.',
-      'FastAPI exposes the agent as async jobs with status polling. A NestJS service authenticates callers, enforces RBAC and rate limits, parses uploaded PDF/CSV files, and forwards structured payloads over HTTP.',
-    ],
-    featuresTitle: 'Contributions',
-    features: [
-      'Playwright walks the portal with DOM selectors first',
-      'A vision model takes over when the layout changes',
-      'FastAPI service with async job queuing and status polling',
-      'NestJS API with JWT auth, RBAC, and rate limiting',
-      'PDF/CSV parsing into structured payloads for the agent',
-      'Prisma and PostgreSQL for the supporting backend',
-    ],
-    sideTitle: 'How a job runs',
-    sideText: [
-      'The NestJS API accepts a document, extracts fields, and hands a structured payload to FastAPI. Playwright fills the form, and the job reports status for polling.',
-    ],
-    layers: [
-      { name: 'NestJS API', detail: 'JWT · RBAC · PDF/CSV intake', accent: true },
-      { name: 'FastAPI', detail: 'Job queue · Status polling' },
-      { name: 'Agent', detail: 'DOM selectors · Vision fallback' },
-      { name: 'Playwright', detail: 'DOM first · Vision fallback' },
-      { name: 'PostgreSQL', detail: 'Prisma · Users · Jobs' },
-    ],
-    tech: [
-      { name: 'Python', role: 'Agent' },
-      { name: 'Playwright', role: 'Browser Automation' },
-      { name: 'FastAPI', role: 'Job API' },
-      { name: 'NestJS', role: 'Backend' },
-      { name: 'TypeScript', role: 'Language' },
-      { name: 'Prisma', role: 'ORM' },
-      { name: 'PostgreSQL', role: 'Database' },
-    ],
-    gallery: false,
-    media: [],
-  },
+  // aifiling: {
+  //   id: 'aifiling',
+  //   eyebrow: 'Omnisoft · AI Automation',
+  //   title: 'AI Filing',
+  //   titleAccent: 'Agent',
+  //   tagline:
+  //     'Vision-LLM agent that files multi-step government portal forms — Playwright first, vision fallback when the layout shifts.',
+  //   tags: ['Python', 'Playwright', 'FastAPI', 'Vision-LLM', 'NestJS', 'Prisma', 'PostgreSQL'],
+  //   badge: 'Proprietary — Omnisoft',
+  //   actions: [],
+  //   stats: [
+  //     { value: 'DOM', label: 'Playwright selectors first' },
+  //     { value: 'Vision', label: 'Fallback when the layout shifts' },
+  //     { value: 'Jobs', label: 'FastAPI status polling' },
+  //   ],
+  //   overviewTitle: 'What is the filing agent?',
+  //   overview: [
+  //     'An agent walks a government web portal and submits multi-step forms. It tries DOM selectors first and falls back to a vision-capable LLM when the layout changes.',
+  //     'FastAPI exposes the agent as async jobs with status polling. A NestJS service authenticates callers, enforces RBAC and rate limits, parses uploaded PDF/CSV files, and forwards structured payloads over HTTP.',
+  //   ],
+  //   featuresTitle: 'Contributions',
+  //   features: [
+  //     'Playwright walks the portal with DOM selectors first',
+  //     'A vision model takes over when the layout changes',
+  //     'FastAPI service with async job queuing and status polling',
+  //     'NestJS API with JWT auth, RBAC, and rate limiting',
+  //     'PDF/CSV parsing into structured payloads for the agent',
+  //     'Prisma and PostgreSQL for the supporting backend',
+  //   ],
+  //   sideTitle: 'How a job runs',
+  //   sideText: [
+  //     'The NestJS API accepts a document, extracts fields, and hands a structured payload to FastAPI. Playwright fills the form, and the job reports status for polling.',
+  //   ],
+  //   layers: [
+  //     { name: 'NestJS API', detail: 'JWT · RBAC · PDF/CSV intake', accent: true },
+  //     { name: 'FastAPI', detail: 'Job queue · Status polling' },
+  //     { name: 'Agent', detail: 'DOM selectors · Vision fallback' },
+  //     { name: 'Playwright', detail: 'DOM first · Vision fallback' },
+  //     { name: 'PostgreSQL', detail: 'Prisma · Users · Jobs' },
+  //   ],
+  //   tech: [
+  //     { name: 'Python', role: 'Agent' },
+  //     { name: 'Playwright', role: 'Browser Automation' },
+  //     { name: 'FastAPI', role: 'Job API' },
+  //     { name: 'NestJS', role: 'Backend' },
+  //     { name: 'TypeScript', role: 'Language' },
+  //     { name: 'Prisma', role: 'ORM' },
+  //     { name: 'PostgreSQL', role: 'Database' },
+  //   ],
+  //   gallery: false,
+  //   media: [],
+  // },
 }
