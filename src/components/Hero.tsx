@@ -26,7 +26,7 @@ export default function Hero() {
 
         <p className="hero-bio">
           Production APIs in Django, NestJS, and PostgreSQL. Notification delivery, reward
-          integrity, and real-time game events for a consumer rewards platform with{' '}
+          integrity, and real-time game events for Mirex Network, a consumer crypto rewards platform with{' '}
           <strong>3.5M+</strong> users. I overlap US Eastern mornings and Central European workdays.
         </p>
 

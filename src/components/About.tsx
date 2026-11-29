@@ -17,14 +17,15 @@ export default function About() {
           </h1>
           <p className="proj-detail-tagline">
             Backend engineer with 4+ years shipping production APIs in Django, NestJS, and PostgreSQL.
-            Current work is notification delivery, reward integrity, and real-time game events for a
-            consumer rewards platform with 3.5M+ users.
+            Current work is notification delivery, reward integrity, and real-time game events for
+            Mirex Network, a consumer crypto rewards platform with 3.5M+ users, covering virtual mining, a prize wheel, and on-chain lottery draws.
           </p>
           <div className="proj-detail-tags">
             <span className="ptag">Django</span>
             <span className="ptag">NestJS</span>
             <span className="ptag">PostgreSQL</span>
             <span className="ptag">Redis</span>
+            <span className="ptag">Celery</span>
             <span className="ptag">BullMQ</span>
           </div>
           <div className="proj-detail-actions" style={{ gap: '1rem' }}>
@@ -56,8 +57,9 @@ export default function About() {
           <h3 className="pd-section-title">Who I Am</h3>
           <p className="pd-text" style={{ marginTop: '1rem' }}>
             I work on production APIs. At Omnisoft that means FCM topic delivery, lazy notification
-            inboxes, staff permissions, and reward caps on the write path for 3.5M+ users, plus a
-            NestJS and BullMQ bridge that keeps Unity leaderboards off the score-submit path.
+            inboxes, staff permissions, and reward caps on the write path for 3.5M+ users. Wheel coin
+            grants run on Celery after the spin commits, with an idempotency key and a reconciler. A
+            NestJS service posts Unity game winners into that same grant path.
           </p>
           <p className="pd-text" style={{ marginTop: '.9rem' }}>
             Before that I built NestJS services for RecruitMe, a US staffing product used by 50+

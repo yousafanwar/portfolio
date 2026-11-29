@@ -22,8 +22,8 @@ export const SITE = {
 export const STATS: Stat[] = [
   {
     value: '3.5M+',
-    label: 'Users on Mirex',
-    detail: 'Notifications and reward integrity',
+    label: 'Users on Mirex Network',
+    detail: 'Consumer crypto rewards',
   },
   {
     value: '4+',
@@ -48,7 +48,7 @@ export const SKILLS: SkillCategory[] = [
   },
   {
     cat: 'Delivery',
-    items: ['BullMQ', 'Firebase Cloud Messaging', 'JWT', 'RBAC'],
+    items: ['Celery', 'BullMQ', 'Firebase Cloud Messaging', 'JWT', 'RBAC'],
   },
   {
     cat: 'Also shipped',
@@ -64,17 +64,17 @@ export const EXPERIENCE: Experience[] = [
     period: 'Nov 2025 — Present',
     projects: [
       {
-        name: 'Mirex',
+        name: 'Mirex Network',
         summary:
-          'Consumer rewards platform (3.5M+ users). Replaced per-user FCM token lookups with topic subscriptions and backfilled users before cutover. Inbox rows are written when the user opens the inbox. Reward cooldowns are enforced on the grant write, and a compounding video-ad boost was replaced with a linear rate.',
-        tags: ['Django', 'PostgreSQL', 'Redis', 'Firebase FCM', 'NestJS', 'BullMQ'],
+          'Consumer crypto rewards platform (3.5M+ users): virtual mining, a prize wheel, and on-chain lottery draws. Replaced per-user FCM token lookups with topic subscriptions and backfilled users before cutover. Scheduled sends are grouped by timezone, with a Redis cursor so a batch can resume. Inbox rows are written when the user opens the inbox. Ad-reward cooldowns are enforced on the grant write, and a compounding video-ad boost was replaced with a linear rate. Wheel coin grants run on a Celery queue after the spin commits, because balance jobs lock those user rows; an idempotency key and a reconciler cover a missed grant. Game winners from the NestJS service are credited through that same grant_reward() path.',
+        tags: ['Django', 'PostgreSQL', 'Redis', 'Celery', 'Firebase FCM', 'NestJS'],
       },
-      {
-        name: 'AI filing agent',
-        summary:
-          'Automates multi-step portal forms. Playwright uses DOM selectors first, and a vision model takes over when the layout changes. FastAPI jobs with status polling. NestJS handles JWT, RBAC, rate limits, and PDF/CSV extraction.',
-        tags: ['Python', 'Playwright', 'FastAPI', 'NestJS', 'Prisma', 'PostgreSQL'],
-      },
+      // {
+      //   name: 'AI filing agent',
+      //   summary:
+      //     'Automates multi-step portal forms. Playwright uses DOM selectors first, and a vision model takes over when the layout changes. FastAPI jobs with status polling. NestJS handles JWT, RBAC, rate limits, and PDF/CSV extraction.',
+      //   tags: ['Python', 'Playwright', 'FastAPI', 'NestJS', 'Prisma', 'PostgreSQL'],
+      // },
     ],
   },
   {
@@ -160,10 +160,10 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
 export const PROJECTS: Project[] = [
   {
     id: 'mira',
-    name: 'Mirex',
-    category: '3.5M+ users',
-    desc: 'Consumer rewards backend for 3.5M+ users. FCM topic delivery, lazy inboxes, reward caps on the write path, and a NestJS + BullMQ bridge for Unity games.',
-    tags: ['Django', 'PostgreSQL', 'Redis', 'BullMQ', 'Firebase FCM', 'NestJS'],
+    name: 'Mirex Network',
+    category: 'Consumer crypto rewards',
+    desc: 'Production backend for a consumer crypto rewards platform with 3.5M+ users: virtual mining, a prize wheel, and on-chain lottery draws. FCM topic delivery, lazy inboxes, reward caps on the write path, Celery wheel grants, and a NestJS bridge for Unity game winners.',
+    tags: ['Django', 'PostgreSQL', 'Redis', 'Celery', 'Firebase FCM', 'NestJS'],
     highlightTags: ['Django'],
     repo: null,
     link: 'https://play.google.com/store/apps/details?id=com.lumira_mobile',
@@ -180,17 +180,17 @@ export const PROJECTS: Project[] = [
     link: null,
     detail: 'recruitme',
   },
-  {
-    id: 'aifiling',
-    name: 'AI Filing Agent',
-    category: 'Portal automation',
-    desc: 'Playwright fills multi-step portal forms with DOM selectors first, and a vision model takes over when the layout changes. FastAPI jobs; NestJS handles JWT, RBAC, and PDF/CSV extraction.',
-    tags: ['Python', 'Playwright', 'FastAPI', 'NestJS', 'Prisma', 'PostgreSQL'],
-    highlightTags: ['FastAPI'],
-    repo: null,
-    link: null,
-    detail: 'aifiling',
-  },
+  // {
+  //   id: 'aifiling',
+  //   name: 'AI Filing Agent',
+  //   category: 'Portal automation',
+  //   desc: 'Playwright fills multi-step portal forms with DOM selectors first, and a vision model takes over when the layout changes. FastAPI jobs; NestJS handles JWT, RBAC, and PDF/CSV extraction.',
+  //   tags: ['Python', 'Playwright', 'FastAPI', 'NestJS', 'Prisma', 'PostgreSQL'],
+  //   highlightTags: ['FastAPI'],
+  //   repo: null,
+  //   link: null,
+  //   detail: 'aifiling',
+  // },
   {
     id: 'socialonehub',
     name: 'SocialOneHub',
@@ -205,7 +205,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'unitygames',
     name: 'Unity Games Backend',
-    category: 'Mirex · Game events',
+    category: 'Real-time game ops',
     desc: 'NestJS service between Unity clients and the Django core. BullMQ refreshes the top-100 leaderboard off the score-submit path.',
     tags: ['NestJS', 'TypeScript', 'BullMQ', 'PostgreSQL', 'Prisma'],
     highlightTags: ['NestJS'],
@@ -254,7 +254,7 @@ export const PROJECTS: Project[] = [
     tags: ['ASP.NET Core', 'C#', 'React', 'SQL Server'],
     highlightTags: ['ASP.NET Core'],
     repo: 'https://github.com/yousafanwar/EnterpriseTaskManagement',
-    link: 'https://projectmanagementfrontend.omnisoft.info',
+    link: 'https://projectmanagementbackend.omnisoft.info/swagger/index.html',
     detail: 'etmp',
   },
   {
@@ -265,7 +265,7 @@ export const PROJECTS: Project[] = [
     tags: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL'],
     highlightTags: ['NestJS'],
     repo: 'https://github.com/yousafanwar/AuthForge-API',
-    link: 'https://auth.aytraders.com/api/docs',
+    link: 'https://yousaf.ddns.net/api/docs',
     detail: 'authforge',
   },
 ]

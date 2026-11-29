@@ -4,12 +4,13 @@ const CASES = [
   {
     href: '/projects/mira',
     eyebrow: 'Omnisoft · Nov 2025 — Present',
-    title: 'Mirex',
-    lede: 'Consumer rewards · 3.5M+ users',
+    title: 'Mirex Network',
+    lede: 'Consumer crypto rewards · virtual mining, prize wheel, lottery · 3.5M+ users',
     points: [
       'Replaced per-user FCM token lookups with topic subscriptions, and backfilled existing users before cutover.',
       'Inbox rows are written when the user opens the inbox, so a notification that is never viewed does not create a row.',
       'Reward cooldowns are enforced on the write that grants the reward. A compounding video-ad boost became a linear rate.',
+      'Wheel coin grants leave the spin request. Balance jobs hold the user-row locks, so coins are applied on a Celery queue after commit, with an idempotency key and a reconciler if the worker misses one.',
     ],
   },
   {
